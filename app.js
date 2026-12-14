@@ -1,7 +1,3 @@
-// ==========================================
-// 1. UNDERLYING DATA STRUCTURES
-// ==========================================
-
 class DLLNode {
   constructor(song) {
     this.song = song;
@@ -127,9 +123,9 @@ class SongBST {
   }
 }
 
-// ==========================================
+
 // 2. SONG DATASET & VISUAL CD PLAYLISTS
-// ==========================================
+
 
 const sampleSongs = [
   {
@@ -224,9 +220,9 @@ sampleSongs.forEach((song) => {
   libraryBST.insert(song);
 });
 
-// ==========================================
+
 // 3. PLAYBACK CONTROLLER
-// ==========================================
+
 
 const audioPlayer = document.getElementById("audioPlayer");
 const statusLog = document.getElementById("statusLog");
@@ -307,9 +303,9 @@ function handleShuffle() {
   renderAll(arr);
 }
 
-// ==========================================
+
 // 4. UI RENDERING
-// ==========================================
+
 
 function renderRecommendations() {
   const recGrid = document.getElementById("recommendationsGrid");
@@ -406,9 +402,9 @@ function renderAll(customList = null) {
 
   renderPlaylistSongSelector();
 }
-// ==========================================
+
 // 5. INTERACTIONS & EVENT LISTENERS
-// ==========================================
+
 
 window.playById = (id) => {
   const song = sampleSongs.find((s) => s.id === id);
@@ -576,7 +572,315 @@ audioPlayer.addEventListener("ended", () => {
   handleNext();
 });
 
+
 // Initial Render
 renderRecommendations();
 renderCDPlaylists();
 renderAll();
+
+// 6. GLOBAL MULTI-ARTIST MUSIC CATALOG API
+
+
+async function searchGlobalCatalog(query, appendToLibrary = false, limit = 10) {
+  try {
+    updateStatus(`Searching global catalog for "${query}"...`);
+    const response = await fetch(
+      `https://itunes.apple.com/search?term=${encodeURIComponent(query)}&media=music&entity=song&limit=${limit}`
+    );
+    const data = await response.json();
+
+    const fetchedSongs = data.results
+      .filter((item) => item.previewUrl)
+      .map((item, index) => ({
+        id: item.trackId || Date.now() + index,
+        title: item.trackName,
+        artist: item.artistName,
+        mood: item.primaryGenreName || "Top Hit",
+        cover: item.artworkUrl100.replace("100x100bb", "600x600bb"),
+        recommended: true,
+        url: item.previewUrl
+      }));
+
+    if (!fetchedSongs.length) {
+      updateStatus(`No playable tracks found for "${query}".`);
+      return [];
+    }
+
+    if (!appendToLibrary) {
+      sampleSongs.length = 0;
+      playlistDLL.head = playlistDLL.tail = playlistDLL.current = null;
+      playlistDLL.size = 0;
+      songHashMap.clear();
+      libraryBST.root = null;
+    }
+
+    fetchedSongs.forEach((song) => {
+      if (!songHashMap.has(song.title.toLowerCase())) {
+        sampleSongs.push(song);
+        playlistDLL.append(song);
+        songHashMap.set(song.title.toLowerCase(), song);
+        libraryBST.insert(song);
+      }
+    });
+
+    document.getElementById("libraryCountTag").textContent = `${sampleSongs.length} Songs`;
+    renderRecommendations();
+    renderAll();
+    updateStatus(`Loaded "${query}" (${sampleSongs.length} total tracks in catalog).`);
+    return fetchedSongs;
+  } catch (err) {
+    updateStatus("Could not connect to music catalog. Showing offline tracks.");
+    return [];
+  }
+}
+
+// Load a diverse Spotify-style mix of major global artists on startup
+async function loadGlobalHitsMix() {
+  const topArtists = [
+    "The Weeknd",
+    "SZA",
+    "Taylor Swift",
+    "Billie Eilish",
+    "Daniel Caesar",
+    "Drake",
+    "Ariana Grande",
+    "Arijit Singh"
+  ];
+
+  updateStatus("Loading global top hits across major artists...");
+
+  // Clear initial placeholder songs
+  sampleSongs.length = 0;
+  playlistDLL.head = playlistDLL.tail = playlistDLL.current = null;
+  playlistDLL.size = 0;
+  songHashMap.clear();
+  libraryBST.root = null;
+
+  // Fetch top 2 songs from each major artist in parallel
+  const results = await Promise.all(
+    topArtists.map((artist) =>
+      fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(artist)}&media=music&entity=song&limit=2`)
+        .then((res) => res.json())
+        .catch(() => ({ results: [] }))
+    )
+  );
+
+  let allTracks = [];
+  results.forEach((data) => {
+    const valid = (data.results || [])
+      .filter((item) => item.previewUrl)
+      .map((item, idx) => ({
+        id: item.trackId || Date.now() + Math.random(),
+        title: item.trackName,
+        artist: item.artistName,
+        mood: item.primaryGenreName || "Global Hit",
+        cover: item.artworkUrl100.replace("100x100bb", "600x600bb"),
+        recommended: idx === 0, // Feature 1 top track per artist in Recommendations
+        url: item.previewUrl
+      }));
+    allTracks = allTracks.concat(valid);
+  });
+
+  if (allTracks.length) {
+    allTracks.forEach((song) => {
+      sampleSongs.push(song);
+      playlistDLL.append(song);
+      songHashMap.set(song.title.toLowerCase(), song);
+      libraryBST.insert(song);
+    });
+
+    // Populate the 4 CD jewel-case playlists with real multi-artist mixes
+    if (visualPlaylists[0]) {
+      visualPlaylists[0].songIds = allTracks.slice(0, 4).map((s) => s.id);
+      visualPlaylists[0].cover = allTracks[0].cover;
+    }
+    if (visualPlaylists[1] && allTracks.length >= 8) {
+      visualPlaylists[1].songIds = allTracks.slice(4, 8).map((s) => s.id);
+      visualPlaylists[1].cover = allTracks[4].cover;
+    }
+    if (visualPlaylists[2] && allTracks.length >= 12) {
+      visualPlaylists[2].songIds = allTracks.slice(8, 12).map((s) => s.id);
+      visualPlaylists[2].cover = allTracks[8].cover;
+    }
+    if (visualPlaylists[3] && allTracks.length >= 16) {
+      visualPlaylists[3].songIds = allTracks.slice(12, 16).map((s) => s.id);
+      visualPlaylists[3].cover = allTracks[12].cover;
+    }
+
+    document.getElementById("libraryCountTag").textContent = `${sampleSongs.length} Global Hits`;
+    renderRecommendations();
+    renderCDPlaylists();
+    renderAll();
+    updateStatus(`Loaded ${sampleSongs.length} global tracks. Type any artist or song in Search and press Enter!`);
+  }
+}
+
+// Press Enter in the search box to search ANY song or artist in the world
+document.getElementById("searchInput").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && e.target.value.trim()) {
+    searchGlobalCatalog(e.target.value.trim(), false, 12);
+  }
+});
+
+// Start with the multi-artist global mix
+loadGlobalHitsMix();
+
+// 7. USER LOGIN & SIGN UP SYSTEM
+
+
+const authModal = document.getElementById("authModal");
+const authOpenBtn = document.getElementById("authOpenBtn");
+const authCloseBtn = document.getElementById("authCloseBtn");
+const loginTabBtn = document.getElementById("loginTabBtn");
+const signupTabBtn = document.getElementById("signupTabBtn");
+const nameFieldGroup = document.getElementById("nameFieldGroup");
+const authForm = document.getElementById("authForm");
+const authSubmitBtn = document.getElementById("authSubmitBtn");
+const authSubtitle = document.getElementById("authSubtitle");
+const authError = document.getElementById("authError");
+const userGreeting = document.getElementById("userGreeting");
+
+let isSignupMode = false;
+
+function getStoredUsers() {
+  return JSON.parse(localStorage.getItem("seina_users") || "[]");
+}
+
+function getCurrentUser() {
+  return JSON.parse(localStorage.getItem("seina_active_user") || "null");
+}
+
+function updateAuthUI() {
+  const user = getCurrentUser();
+  if (user) {
+    userGreeting.textContent = `Hi, ${user.name}`;
+    authOpenBtn.textContent = "Logout";
+    authOpenBtn.classList.remove("chrome-btn");
+    authOpenBtn.classList.add("secondary");
+  } else {
+    userGreeting.textContent = "";
+    authOpenBtn.textContent = "Sign In";
+    authOpenBtn.classList.add("chrome-btn");
+    authOpenBtn.classList.remove("secondary");
+  }
+}
+
+function switchAuthMode(signup) {
+  isSignupMode = signup;
+  authError.textContent = "";
+  if (signup) {
+    signupTabBtn.classList.add("active");
+    loginTabBtn.classList.remove("active");
+    nameFieldGroup.classList.remove("hidden");
+    authSubmitBtn.textContent = "Create Account";
+    authSubtitle.textContent = "Create your SEINA profile to save playlists";
+  } else {
+    loginTabBtn.classList.add("active");
+    signupTabBtn.classList.remove("active");
+    nameFieldGroup.classList.add("hidden");
+    authSubmitBtn.textContent = "Sign In";
+    authSubtitle.textContent = "Sign in to access your personal vinyl & CD archive";
+  }
+}
+
+authOpenBtn.addEventListener("click", () => {
+  const user = getCurrentUser();
+  if (user) {
+    localStorage.removeItem("seina_active_user");
+    updateAuthUI();
+    updateStatus("Signed out of your SEINA account.");
+  } else {
+    switchAuthMode(false);
+    authModal.classList.remove("hidden");
+  }
+});
+
+authCloseBtn.addEventListener("click", () => authModal.classList.add("hidden"));
+authModal.addEventListener("click", (e) => {
+  if (e.target === authModal) authModal.classList.add("hidden");
+});
+
+loginTabBtn.addEventListener("click", () => switchAuthMode(false));
+signupTabBtn.addEventListener("click", () => switchAuthMode(true));
+
+authForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const name = document.getElementById("authName").value.trim();
+  const email = document.getElementById("authEmail").value.trim().toLowerCase();
+  const password = document.getElementById("authPassword").value;
+  const users = getStoredUsers();
+
+  if (isSignupMode) {
+    if (!name) {
+      authError.textContent = "Please enter your name.";
+      return;
+    }
+    if (users.some((u) => u.email === email)) {
+      authError.textContent = "An account with this email already exists.";
+      return;
+    }
+    const newUser = { name, email, password };
+    users.push(newUser);
+    localStorage.setItem("seina_users", JSON.stringify(users));
+    localStorage.setItem("seina_active_user", JSON.stringify(newUser));
+    authModal.classList.add("hidden");
+    authForm.reset();
+    updateAuthUI();
+    updateStatus(`Welcome to SEINA, ${name}!`);
+  } else {
+    const matched = users.find((u) => u.email === email && u.password === password);
+    if (!matched) {
+      authError.textContent = "Invalid email or password.";
+      return;
+    }
+    localStorage.setItem("seina_active_user", JSON.stringify(matched));
+    authModal.classList.add("hidden");
+    authForm.reset();
+    updateAuthUI();
+    updateStatus(`Welcome back, ${matched.name}.`);
+  }
+});
+
+// Initialize account state on page load
+updateAuthUI();
+// ==========================================
+// 8. SAVE & LOAD USER CD PLAYLISTS PER ACCOUNT
+// ==========================================
+
+const defaultPlaylists = JSON.parse(JSON.stringify(visualPlaylists));
+
+function getPlaylistStorageKey() {
+  const user = getCurrentUser();
+  return user ? `seina_playlists_${user.email}` : "seina_playlists_guest";
+}
+
+function saveUserPlaylists() {
+  localStorage.setItem(getPlaylistStorageKey(), JSON.stringify(visualPlaylists));
+}
+
+function loadUserPlaylists() {
+  const saved = localStorage.getItem(getPlaylistStorageKey());
+  visualPlaylists.length = 0;
+  if (saved) {
+    JSON.parse(saved).forEach((pl) => visualPlaylists.push(pl));
+  } else {
+    defaultPlaylists.forEach((pl) => visualPlaylists.push({ ...pl }));
+  }
+  renderCDPlaylists();
+}
+
+// Auto-save whenever a new CD playlist is created
+document.getElementById("createPlaylistBtn").addEventListener("click", () => {
+  setTimeout(saveUserPlaylists, 50);
+});
+
+// Reload that specific user's playlists on Login / Logout
+const origUpdateAuthUI = updateAuthUI;
+updateAuthUI = function () {
+  origUpdateAuthUI();
+  loadUserPlaylists();
+};
+
+// Load saved playlists on initial page open
+loadUserPlaylists();
+

@@ -20,7 +20,11 @@
       <a href="#manager">Studio</a>
       <a href="#playlists">Playlists</a>
     </nav>
-    <div class="nav-badge">AUDIO SUITE</div>
+    <div class="nav-auth">
+  <span id="userGreeting" class="user-greeting"></span>
+  <button id="authOpenBtn" class="chrome-btn small">Sign In</button>
+</div>
+
   </header>
 
   <!-- HERO SECTION: Video + SEINA Brand Title -->
@@ -158,6 +162,42 @@
 
     <div id="cdPlaylistsGrid" class="cd-grid"></div>
   </section>
+<!-- LOGIN / SIGN UP MODAL -->
+<div id="authModal" class="auth-overlay hidden">
+  <div class="auth-card">
+    <button id="authCloseBtn" class="auth-close" aria-label="Close">✕</button>
+    
+    <div class="auth-brand">SEINA</div>
+    <p id="authSubtitle" class="auth-sub">Sign in to access your personal vinyl & CD archive</p>
+
+    <div class="auth-tabs">
+      <button id="loginTabBtn" class="auth-tab active">Login</button>
+      <button id="signupTabBtn" class="auth-tab">Sign Up</button>
+    </div>
+
+    <form id="authForm" class="auth-form">
+      <div id="nameFieldGroup" class="input-group hidden">
+        <label for="authName">Full Name</label>
+        <input type="text" id="authName" placeholder="Enter your name" />
+      </div>
+
+      <div class="input-group">
+        <label for="authEmail">Email Address</label>
+        <input type="email" id="authEmail" placeholder="you@example.com" required />
+      </div>
+
+      <div class="input-group">
+        <label for="authPassword">Password</label>
+        <input type="password" id="authPassword" placeholder="••••••••" required />
+      </div>
+
+      <p id="authError" class="auth-error"></p>
+      <button type="submit" id="authSubmitBtn" class="chrome-btn" style="width:100%; padding:0.75rem;">
+        Sign In
+      </button>
+    </form>
+  </div>
+</div>
 
   <script src="app.js"></script>
 </body>
