@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SEINA — Smart Music Experience</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- TOP NAVIGATION HEADER -->
+  <header class="navbar">
+    <div class="nav-brand">SEINA</div>
+    <nav class="nav-links">
+      <a href="#hero">Home</a>
+      <a href="#recommendations">For You</a>
+      <a href="#manager">Studio</a>
+      <a href="#playlists">Playlists</a>
+    </nav>
+    <div class="nav-badge">AUDIO SUITE</div>
+  </header>
+
+  <!-- HERO SECTION: Video + SEINA Brand Title -->
+  <section id="hero" class="hero-section">
+    <div class="video-container">
+      <!-- Replace ./seina-logo.mp4 with your video filename or URL -->
+      <video id="heroVideo" autoplay loop muted playsinline>
+        <source src="./seina-logo.mp4" type="video/mp4" />
+      </video>
+    </div>
+
+    <div class="brand-hero-footer">
+      <h1 class="seina-title">SEINA</h1>
+      <p class="seina-subtitle">CURATED SOUND • ANALOG SOUL • MODERN PRECISION</p>
+      <a href="#recommendations" class="scroll-cue">↓ Explore Music</a>
+    </div>
+  </section>
+
+  <!-- SECTION 1: MUSIC RECOMMENDATIONS -->
+  <section id="recommendations" class="recommendations-section">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">CURATED FOR YOU</span>
+        <h2>Recommended Tracks</h2>
+      </div>
+      <button id="playAllRecsBtn" class="chrome-btn">▶ Play All</button>
+    </div>
+
+    <div id="recommendationsGrid" class="rec-grid"></div>
+  </section>
+
+  <!-- SECTION 2: MUSIC STUDIO & VINYL PLAYER -->
+  <section id="manager" class="manager-section">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">SOUND ENGINE</span>
+        <h2>Music Studio</h2>
+      </div>
+    </div>
+
+    <main class="dashboard">
+      <!-- LEFT PANEL: Library -->
+      <div class="panel">
+        <h3>Track Library <span class="tag" id="libraryCountTag">All Songs</span></h3>
+        <div class="controls-row">
+          <input type="text" id="searchInput" placeholder="Search songs..." />
+          <button id="sortBtn" class="secondary">Sort A–Z</button>
+        </div>
+        <div class="controls-row">
+          <label for="mp3Upload" class="chrome-btn" style="width:100%; text-align:center; cursor:pointer;">
+            + Upload Local MP3
+          </label>
+          <input type="file" id="mp3Upload" accept="audio/*" multiple hidden />
+        </div>
+        <ul id="libraryList" class="song-list"></ul>
+      </div>
+
+      <!-- CENTER PANEL: Vinyl Turntable -->
+      <div id="vinyl-studio" class="panel player-panel">
+        <div class="vinyl-header">
+          <span class="eyebrow">ANALOG DECK</span>
+          <h2 class="vinyl-main-title">Vinyl Turntable</h2>
+        </div>
+
+        <div class="now-playing-card">
+          <div class="turntable" id="turntable" title="Tap tonearm or vinyl to Play / Pause">
+            <div class="vinyl-disc" id="vinylDisc">
+              <div class="vinyl-grooves"></div>
+              <div class="vinyl-label">
+                <img id="vinylCover" src="https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?w=400&q=80" alt="Album Cover" />
+                <div class="spindle"></div>
+              </div>
+            </div>
+
+            <!-- Interactive Tonearm -->
+            <button type="button" class="tonearm" id="tonearmBtn" aria-label="Toggle Tonearm Play/Pause">
+              <div class="tonearm-base"></div>
+              <div class="tonearm-rod"></div>
+              <div class="tonearm-head"></div>
+            </button>
+          </div>
+
+          <p class="tap-hint">Tap the tonearm or record to play / pause</p>
+          <h4 id="trackTitle">Select a track</h4>
+          <p id="trackArtist">Artist</p>
+          <audio id="audioPlayer" controls></audio>
+        </div>
+
+        <div class="player-buttons">
+          <button id="prevBtn">⏮ Prev</button>
+          <button id="playPauseBtn" class="chrome-btn">▶ Play / Pause</button>
+          <button id="nextBtn">Next ⏭</button>
+          <button id="shuffleBtn" class="secondary">🔀 Shuffle</button>
+        </div>
+
+        <div class="status-bar">
+          <h5>NOW ACTIVE</h5>
+          <p id="statusLog">Ready. Tap the vinyl tonearm or choose any track to begin.</p>
+        </div>
+      </div>
+
+      <!-- RIGHT PANEL: Queue & Recently Played -->
+      <div class="panel">
+        <h3>Up Next <span class="tag">Queue</span></h3>
+        <ul id="queueList" class="song-list compact"></ul>
+
+        <div class="history-header">
+          <h3>Recently Played <span class="tag">History</span></h3>
+          <button id="undoHistoryBtn" class="secondary small">↩ Play Previous</button>
+        </div>
+        <ul id="historyList" class="song-list compact"></ul>
+      </div>
+    </main>
+  </section>
+
+  <!-- SECTION 3: VISUAL CD CASE PLAYLISTS & CREATOR -->
+  <section id="playlists" class="playlists-section">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">COLLECTOR'S ARCHIVE</span>
+        <h2>Curated Playlists</h2>
+      </div>
+      <button id="resetLibraryBtn" class="secondary">Show All Songs in Studio</button>
+    </div>
+
+    <!-- CREATE CUSTOM CD PLAYLIST -->
+    <div class="playlist-creator">
+      <div class="creator-inputs">
+        <input type="text" id="newPlaylistName" placeholder="New CD Playlist Name (e.g., Late Night)" />
+        <input type="text" id="newPlaylistSub" placeholder="Short vibe / subtitle..." />
+      </div>
+      <div id="songCheckboxes" class="checkbox-pills"></div>
+      <button id="createPlaylistBtn" class="chrome-btn">+ Create & Spin CD</button>
+    </div>
+
+    <div id="cdPlaylistsGrid" class="cd-grid"></div>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>
